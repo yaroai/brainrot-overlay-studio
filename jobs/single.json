@@ -1,0 +1,21 @@
+{
+  "jobId": "acct003-2026-06-26-01",
+  "lines": [
+    {
+      "speaker": "a",
+      "text": "How are you up 20 grand this month?"
+    },
+    {
+      "speaker": "b",
+      "text": "I let OpenSwarm run the whole operation."
+    },
+    {
+      "speaker": "a",
+      "text": "A machine runs your business while you eat?"
+    },
+    {
+      "speaker": "b",
+      "text": "Now you are getting it."
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "name": "brainrot-engine",
+  "version": "0.1.0",
+  "private": true,
+  "description": "JSON-driven brainrot short-video factory: script + voice in, captioned 9:16 video out, with per-render variation baked in for multi-account distribution.",
+  "type": "module",
+  "scripts": {
+    "studio": "remotion studio src/remotion/index.js",
+    "ui": "node src/server/app.js",
+    "make": "node src/cli/make.js",
+    "render": "node src/cli/render.js",
+    "batch": "node src/cli/batch.js",
+    "caption": "node src/pipeline/caption.js",
+    "make-jobs": "node src/cli/make-jobs.js",
+    "knockout": "node src/cli/knockout.js"
+  },
+  "dependencies": {
+    "@remotion/bundler": "4.0.0",
+    "@remotion/cli": "4.0.0",
+    "@remotion/renderer": "4.0.0",
+    "express": "^5.2.1",
+    "multer": "^2.2.0",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "remotion": "4.0.0",
+    "sharp": "0.33.5",
+    "zod": "3.23.8"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

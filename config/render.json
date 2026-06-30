@@ -1,0 +1,13 @@
+{
+  "_comment": "Global render tuning. fx is applied to the voice track before captions are timed, so everything stays in sync. speed: 1.0 = off. silence.enabled: false = keep all pauses. Per-job override via the job's \"fx\" field.",
+  "fx": {
+    "speed": 1.2,
+    "silence": {
+      "enabled": true,
+      "thresholdDb": -35,
+      "minSilenceSec": 0.22,
+      "keepSec": 0.07,
+      "frameMs": 20
+    }
+  }
+}

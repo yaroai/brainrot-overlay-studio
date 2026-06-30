@@ -1,0 +1,17 @@
+Write a 30-second brainrot video script: a punchy back-and-forth between {CHARACTER_A} and {CHARACTER_B}.
+
+Rules:
+- Open with a HOOK in the first line: a shocking money or result claim (e.g. "I made 20 grand while I slept").
+- The middle reveals the method: OpenSwarm, an AI that actually DOES tasks for you. It is NOT a chatbot. It browses the web, sends emails, books calls, scrapes leads, builds the page, and automates a {NICHE} workflow end to end.
+- End on {CHARACTER_B} deciding to try it. No spammy "link in bio", keep it natural and in-character.
+- Lines must be SHORT (captions render word-by-word; long lines drag).
+- Stay in each character's voice and humor.
+
+Output ONLY valid JSON in this exact shape (no prose, no markdown):
+[
+  { "speaker": "a", "text": "..." },
+  { "speaker": "b", "text": "..." }
+]
+speaker "a" = {CHARACTER_A} (left), speaker "b" = {CHARACTER_B} (right).
+
+Vary {NICHE} each run: dropshipping, freelancing, lead gen, real estate, content agency, Amazon FBA, cold email, SaaS side project, affiliate marketing, local service ads.

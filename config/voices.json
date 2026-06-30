@@ -1,0 +1,11 @@
+{
+  "_comment": "Map each character PNG to a Voicebox profile_id. Clone the voice in the Voicebox app, then GET http://127.0.0.1:17493/profiles to copy its id here. voice.js drives the local Voicebox REST API — no API keys, no fees.",
+  "peter.png": "979aac1e-e8fa-41d8-a972-05cef70f6f03",
+  "stewie.png": "8ad0c05c-dd6e-4cc3-94c5-3f8c9fb4ac9d",
+  "rick.png": "REPLACE_WITH_VOICEBOX_PROFILE_ID",
+  "morty.png": "REPLACE_WITH_VOICEBOX_PROFILE_ID",
+  "hoodie-guy.png": "REPLACE_WITH_VOICEBOX_PROFILE_ID",
+  "suit-guy.png": "REPLACE_WITH_VOICEBOX_PROFILE_ID",
+  "gigachad.png": "REPLACE_WITH_VOICEBOX_PROFILE_ID",
+  "wojak.png": "REPLACE_WITH_VOICEBOX_PROFILE_ID"
+}

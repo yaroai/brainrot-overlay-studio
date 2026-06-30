@@ -1,0 +1,9 @@
+# Write one line of dialogue per line as "Speaker: text".
+# The first speaker is the left character, the second is the right one.
+# Blank lines and lines starting with # are ignored.
+# Render it with:  npm run make scripts/example.txt
+
+Peter: How in God's name are you up 20 grand this month?
+Stewie: I let OpenSwarm run the whole operation.
+Peter: So a machine runs your business while you sit there eating?
+Stewie: Now you're getting it.

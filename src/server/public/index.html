@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Overlay Studio</title>
+<style>
+  :root { --bg:#0e0f13; --panel:#171a21; --panel2:#1f232c; --line:#2a2f3a; --text:#e8eaf0; --mut:#8b93a7; --accent:#ff7a45; --accent2:#3aa0ff; --ok:#39d98a; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:15px/1.5 system-ui,Segoe UI,Roboto,sans-serif; }
+  header { padding:18px 26px; border-bottom:1px solid var(--line); display:flex; align-items:center; gap:12px; }
+  header h1 { font-size:18px; margin:0; font-weight:700; letter-spacing:.2px; }
+  header .tag { color:var(--mut); font-size:13px; }
+  .wrap { display:grid; grid-template-columns:1.4fr 1fr; gap:20px; padding:22px 26px; max-width:1180px; margin:0 auto; align-items:start; }
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:18px; }
+  .card h2 { font-size:14px; text-transform:uppercase; letter-spacing:.6px; color:var(--mut); margin:0 0 14px; }
+  label { display:block; font-size:13px; color:var(--mut); margin:14px 0 6px; }
+  .drop { border:1.5px dashed var(--line); border-radius:12px; padding:22px; text-align:center; color:var(--mut); cursor:pointer; transition:.15s; background:var(--panel2); }
+  .drop.has { border-color:var(--accent); color:var(--text); }
+  .drop.drag { border-color:var(--accent2); background:#1a2330; }
+  textarea { width:100%; min-height:120px; background:var(--panel2); border:1px solid var(--line); border-radius:10px; color:var(--text); padding:10px 12px; font:13px/1.5 ui-monospace,Consolas,monospace; resize:vertical; }
+  .btn { background:var(--accent); color:#1a0f08; border:0; border-radius:10px; padding:12px 18px; font-weight:700; cursor:pointer; font-size:14px; }
+  .btn:disabled { opacity:.5; cursor:not-allowed; }
+  .btn.ghost { background:transparent; color:var(--text); border:1px solid var(--line); font-weight:600; }
+  .row { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+  .muted { color:var(--mut); font-size:13px; }
+  .log { background:#0b0c10; border:1px solid var(--line); border-radius:10px; padding:10px 12px; font:12px/1.55 ui-monospace,Consolas,monospace; color:#b9c2d6; max-height:200px; overflow:auto; white-space:pre-wrap; }
+  video { width:100%; border-radius:12px; margin-top:12px; background:#000; }
+  .lib { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
+  .lib .item { background:var(--panel2); border:1px solid var(--line); border-radius:10px; padding:8px; text-align:center; position:relative; }
+  .lib img { width:100%; height:70px; object-fit:contain; background:#0b0c10; border-radius:6px; }
+  .lib .kw { font-size:12px; color:var(--text); margin-top:6px; word-break:break-all; }
+  .lib .del { position:absolute; top:4px; right:6px; background:#0008; border:0; color:#fff; border-radius:6px; cursor:pointer; font-size:12px; padding:1px 6px; }
+  .plan { font:12px/1.5 ui-monospace,Consolas,monospace; }
+  .plan .seg { display:flex; gap:8px; padding:4px 0; border-bottom:1px solid var(--line); }
+  .plan .t { color:var(--accent2); white-space:nowrap; }
+  .plan .q { color:var(--accent); }
+  .pill { display:inline-block; background:var(--panel2); border:1px solid var(--line); border-radius:999px; padding:2px 10px; font-size:12px; color:var(--mut); }
+  input[type=text] { background:var(--panel2); border:1px solid var(--line); border-radius:8px; color:var(--text); padding:8px 10px; font-size:13px; }
+  a.dl { color:var(--accent2); font-size:13px; }
+</style>
+</head>
+<body>
+<header>
+  <span style="font-size:22px">🐙</span>
+  <h1>Overlay Studio</h1>
+  <span class="tag">drop a Family Guy clip → timed image overlays</span>
+</header>
+
+<div class="wrap">
+  <!-- LEFT: generate -->
+  <div class="card">
+    <h2>1 · Your video</h2>
+    <div class="drop" id="videoDrop">
+      <div id="videoLabel">Click or drop a <b>.mp4</b> here</div>
+    </div>
+    <input type="file" id="videoInput" accept="video/*" hidden />
+
+    <h2 style="margin-top:20px">2 · Transcript (for timing)</h2>
+    <div class="drop" id="srtDrop" style="padding:14px">
+      <div id="srtLabel">Click or drop the <b>.srt</b> MemeNome exported</div>
+    </div>
+    <input type="file" id="srtInput" accept=".srt,.vtt,.txt" hidden />
+    <label>…or paste the script (no timestamps — spread evenly)</label>
+    <textarea id="script" placeholder="Peter: How are you up 20 grand this month?&#10;Stewie: I let OpenSwarm run the whole operation."></textarea>
+
+    <div class="row" style="margin-top:16px">
+      <button class="btn" id="goBtn">Generate overlays</button>
+      <button class="btn ghost" id="planBtn">Preview keywords</button>
+      <span class="muted" id="status"></span>
+    </div>
+
+    <div id="planBox" style="margin-top:14px"></div>
+    <div class="log" id="log" style="margin-top:14px; display:none"></div>
+    <div id="resultBox"></div>
+  </div>
+
+  <!-- RIGHT: image library -->
+  <div class="card">
+    <h2>Pinned images <span class="pill" id="libCount">0</span></h2>
+    <p class="muted">Images here are used automatically when a line mentions the keyword (filename). Everything else is pulled from a web image search.</p>
+    <div class="lib" id="lib"></div>
+
+    <h2 style="margin-top:20px">Add a pinned image</h2>
+    <div class="row">
+      <input type="text" id="kw" placeholder="keyword e.g. openswarm" />
+      <input type="file" id="libFile" accept="image/*" />
+    </div>
+    <button class="btn ghost" id="addBtn" style="margin-top:10px">Add to library</button>
+  </div>
+</div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+let videoFile = null, srtFile = null;
+
+// drop-zone wiring
+function wireDrop(dropId, inputId, onFile, labelId, kind) {
+  const drop = $(dropId), input = $(inputId);
+  drop.onclick = () => input.click();
+  input.onchange = () => { if (input.files[0]) onFile(input.files[0]); };
+  ["dragover","dragenter"].forEach(e => drop.addEventListener(e, ev => { ev.preventDefault(); drop.classList.add("drag"); }));
+  ["dragleave","drop"].forEach(e => drop.addEventListener(e, ev => { ev.preventDefault(); drop.classList.remove("drag"); }));
+  drop.addEventListener("drop", ev => { const f = ev.dataTransfer.files[0]; if (f) onFile(f); });
+}
+wireDrop("videoDrop","videoInput", f => { videoFile=f; $("videoLabel").innerHTML = "🎬 "+f.name; $("videoDrop").classList.add("has"); });
+wireDrop("srtDrop","srtInput", f => { srtFile=f; $("srtLabel").innerHTML = "📝 "+f.name; $("srtDrop").classList.add("has"); });
+
+// library
+async function loadLib() {
+  const lib = await (await fetch("/api/library")).json();
+  $("libCount").textContent = lib.length;
+  $("lib").innerHTML = lib.map(x => `
+    <div class="item">
+      <button class="del" data-f="${x.file}">✕</button>
+      <img src="/library/${x.file}?t=${Date.now()}" />
+      <div class="kw">${x.keyword}</div>
+    </div>`).join("") || '<span class="muted">none yet</span>';
+  document.querySelectorAll(".del").forEach(b => b.onclick = async () => {
+    await fetch("/api/library/"+encodeURIComponent(b.dataset.f), { method:"DELETE" });
+    loadLib();
+  });
+}
+$("addBtn").onclick = async () => {
+  if (!$("libFile").files[0] || !$("kw").value.trim()) return alert("pick an image and a keyword");
+  const fd = new FormData();
+  fd.append("image", $("libFile").files[0]);
+  fd.append("keyword", $("kw").value.trim());
+  const r = await fetch("/api/library", { method:"POST", body:fd });
+  if (!r.ok) return alert((await r.json()).error);
+  $("kw").value = ""; $("libFile").value = ""; loadLib();
+};
+
+// shared form builder
+function formData(withVideo) {
+  const fd = new FormData();
+  if (withVideo && videoFile) fd.append("video", videoFile);
+  if (srtFile) fd.append("srt", srtFile);
+  if ($("script").value.trim()) fd.append("script", $("script").value.trim());
+  return fd;
+}
+
+// preview keywords
+$("planBtn").onclick = async () => {
+  if (!srtFile && !$("script").value.trim()) return alert("add an SRT or paste a script first");
+  $("status").textContent = "reading transcript…";
+  const r = await fetch("/api/plan", { method:"POST", body: formData(false) });
+  const j = await r.json();
+  $("status").textContent = "";
+  if (j.error) return alert(j.error);
+  $("planBox").innerHTML = '<div class="plan">' + j.plan.map(p =>
+    `<div class="seg"><span class="t">${p.start.toFixed(1)}–${p.end.toFixed(1)}s</span>
+     <span class="q">${p.query || "—"}</span><span class="muted">${p.text.slice(0,46)}</span></div>`).join("") + "</div>";
+};
+
+// generate
+$("goBtn").onclick = async () => {
+  if (!videoFile) return alert("add a video");
+  if (!srtFile && !$("script").value.trim()) return alert("add an SRT or paste a script");
+  $("goBtn").disabled = true; $("status").textContent = "uploading…";
+  $("log").style.display = "block"; $("log").textContent = ""; $("resultBox").innerHTML = "";
+  const r = await fetch("/api/generate", { method:"POST", body: formData(true) });
+  const { id, error } = await r.json();
+  if (error) { $("status").textContent = error; $("goBtn").disabled=false; return; }
+  poll(id);
+};
+
+async function poll(id) {
+  const j = await (await fetch("/api/job/"+id)).json();
+  $("log").textContent = j.log.join("\n");
+  $("log").scrollTop = $("log").scrollHeight;
+  if (!j.done) { $("status").textContent = "working…"; return setTimeout(() => poll(id), 1000); }
+  $("goBtn").disabled = false;
+  if (j.error) { $("status").textContent = "failed"; return; }
+  $("status").textContent = "done ✓";
+  $("resultBox").innerHTML = `<video src="${j.result.url}" controls autoplay loop></video>
+    <div style="margin-top:8px"><a class="dl" href="${j.result.url}" download>⬇ download mp4</a></div>`;
+}
+
+loadLib();
+</script>
+</body>
+</html>

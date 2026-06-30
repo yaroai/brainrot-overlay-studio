@@ -1,0 +1,16 @@
+node_modules/
+assets/cache/
+out/
+*.failed.jsonl
+.env
+
+# large/binary media — keep these out of git (GitHub rejects >100MB)
+assets/*.mp4
+assets/*.wav
+assets/*.mp3
+_frames/
+
+# keep the small character art + pinned overlay images (force-tracked below)
+!assets/peter.png
+!assets/stewie.png
+!assets/peter_old_backup.png
